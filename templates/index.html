@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI Career Decision System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at top left, #1e293b, #020617 55%);
+            --card-bg: rgba(15, 23, 42, 0.85);
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.14);
+            --success: #4ade80;
+            --error: #f97373;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --border-subtle: rgba(148, 163, 184, 0.3);
+            --shadow-soft: 0 20px 45px rgba(0, 0, 0, 0.7);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            padding: 24px 12px;
+        }
+
+        .page-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+            gap: 28px;
+        }
+
+        @media (max-width: 900px) {
+            .page-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .glass-card {
+            border-radius: 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-soft);
+            padding: 24px 22px;
+            backdrop-filter: blur(18px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.13), transparent 55%);
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .glass-card.report::before {
+            background: radial-gradient(circle at 100% 0, rgba(74, 222, 128, 0.14), transparent 55%);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            gap: 12px;
+        }
+
+        .title-group h1 {
+            font-size: 1.5rem;
+            font-weight: 650;
+            letter-spacing: 0.02em;
+        }
+
+        .title-group p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .ai-badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.6), rgba(30, 64, 175, 0.6));
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px 18px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        select {
+            padding: 9px 9px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.55);
+            background: rgba(15, 23, 42, 0.8);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+        }
+
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.55);
+            transform: translateY(-1px);
+        }
+
+        .hint {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .button-row {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 2px;
+        }
+
+        button {
+            border-radius: 999px;
+            padding: 9px 18px;
+            border: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.1s ease, box-shadow 0.18s ease, background 0.18s ease, opacity 0.15s ease;
+            white-space: nowrap;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0ea5e9, #22c55e);
+            color: #0b1120;
+            box-shadow: 0 14px 30px rgba(34, 197, 94, 0.45);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 34px rgba(34, 197, 94, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(15, 23, 42, 0.95);
+            color: var(--text-main);
+            border: 1px solid rgba(148, 163, 184, 0.6);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(15, 23, 42, 1);
+            transform: translateY(-1px);
+        }
+
+        .loading {
+            display: none;
+            margin-top: 14px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.8rem;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .loading-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--accent);
+            animation: pulse 0.9s infinite alternate;
+        }
+
+        .loading-dot:nth-child(2) {
+            animation-delay: 0.18s;
+        }
+
+        .loading-dot:nth-child(3) {
+            animation-delay: 0.36s;
+        }
+
+        @keyframes pulse {
+            from {
+                transform: scale(0.8);
+                opacity: 0.6;
+            }
+
+            to {
+                transform: scale(1.3);
+                opacity: 1;
+            }
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 14px;
+            gap: 12px;
+        }
+
+        .report-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .status-pill {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            color: var(--text-muted);
+        }
+
+        .result-main {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.86);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .result-main span.label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .result-main span.value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success);
+            letter-spacing: 0.03em;
+        }
+
+        .confidence-pill {
+            margin-top: 2px;
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(22, 163, 74, 0.12);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+        }
+
+        .section {
+            margin-top: 16px;
+        }
+
+        .section-title {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .reason-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .reason-list li::before {
+            content: "•";
+            color: var(--accent);
+            margin-right: 7px;
+        }
+
+        .alt-branch {
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .alt-branch span {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .error-box {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(248, 113, 113, 0.6);
+            background: rgba(127, 29, 29, 0.3);
+            color: var(--error);
+            font-size: 0.8rem;
+        }
+
+        .theory {
+            margin-top: 18px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.45);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .theory strong {
+            color: var(--text-main);
+        }
+
+        #scores-canvas {
+            width: 100%;
+            max-width: 520px;
+            border-radius: 14px;
+            background: rgba(2, 6, 23, 0.25);
+            border: 1px dashed rgba(148, 163, 184, 0.35);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <!-- LEFT: INPUT FORM -->
+        <div class="glass-card">
+            <div class="header">
+                <div class="title-group">
+                    <h1>AI Career Decision System</h1>
+                    <p>Rule-based expert system for CSE, IT, and ECE recommendations.</p>
+                </div>
+                <div class="ai-badge">
+                    Expert System · XAI
+                </div>
+            </div>
+
+            <form id="career-form" autocomplete="off">
+                <div class="form-group">
+                    <label for="interest">Primary interest area</label>
+                    <select id="interest" required>
+                        <option value="">Select...</option>
+                        <option value="coding">Coding / Software</option>
+                        <option value="hardware">Hardware / Electronics</option>
+                        <option value="mixed">Mixed (Coding + Hardware)</option>
+                    </select>
+                    <div class="hint">What type of work excites you the most?</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="math_level">Comfort with mathematics</label>
+                    <select id="math_level" required>
+                        <option value="">Select...</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <div class="hint">Think about calculus, algebra, and logic courses.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="communication">Communication skills</label>
+                    <select id="communication" required>
+                        <option value="">Select...</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <div class="hint">How comfortable are you with presentations and teamwork?</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="problem_solving">Problem-solving ability</label>
+                    <select id="problem_solving" required>
+                        <option value="">Select...</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <div class="hint">Do you enjoy puzzles, debugging, and analytical tasks?</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="career_goal">Long-term career goal</label>
+                    <select id="career_goal" required>
+                        <option value="">Select...</option>
+                        <option value="job">Job-focused (placements)</option>
+                        <option value="startup">Startup / Entrepreneurship</option>
+                        <option value="research">Research / Higher Studies</option>
+                    </select>
+                    <div class="hint">What direction do you see yourself moving towards?</div>
+                </div>
+
+                <div class="button-row">
+                    <button type="button" class="btn-secondary" id="reset-btn">Reset</button>
+                    <button type="submit" class="btn-primary" id="submit-btn">
+                        <span>Run AI Analysis</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="loading" id="loading-indicator">
+                <div class="loading-dot"></div>
+                <div class="loading-dot"></div>
+                <div class="loading-dot"></div>
+                <span>AI is analyzing your profile...</span>
+            </div>
+
+            <div class="error-box" id="error-box"></div>
+        </div>
+
+        <!-- RIGHT: REPORT -->
+        <div class="glass-card report">
+            <div class="report-header">
+                <div>
+                    <div class="report-title">AI Decision Report</div>
+                    <div class="hint">Simulated expert system reasoning with confidence and alternatives.</div>
+                </div>
+                <div class="status-pill" id="report-status">Awaiting input</div>
+            </div>
+
+            <div class="result-main">
+                <div>
+                    <span class="label">Recommended Branch</span><br>
+                    <span class="value" id="result-branch">—</span>
+                </div>
+                <div>
+                    <span class="label">Confidence</span><br>
+                    <span class="confidence-pill" id="confidence-pill">0%</span>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Score Breakdown</div>
+                <canvas id="scores-canvas" width="520" height="220"></canvas>
+                <div class="hint">Higher score means stronger match across CSE, IT, and ECE.</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Career Roadmap (Recommended)</div>
+                <ul class="reason-list" id="roadmap-list">
+                    <li>Run analysis to see your roadmap.</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Recommended Roles</div>
+                <ul class="reason-list" id="roles-list">
+                    <li>Run analysis to see roles.</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Project Ideas</div>
+                <ul class="reason-list" id="projects-list">
+                    <li>Run analysis to see projects.</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Why this recommendation?</div>
+                <ul class="reason-list" id="reason-list">
+                    <li>Fill the form on the left and run the analysis.</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Alternative suggestion</div>
+                <p class="alt-branch" id="alt-branch">
+                    Once analyzed, the system will also show a second-best branch that matches your profile.
+                </p>
+            </div>
+
+            <div class="theory">
+                <p><strong>Expert system:</strong> This app uses a set of encoded rules (knowledge base) about
+                    engineering careers and applies them to your inputs using a scoring mechanism (inference engine).
+                    Each fired rule contributes to the final recommendation.</p>
+                <p style="margin-top:6px;"><strong>Explainable AI:</strong> Because each rule adds a score with a clear
+                    text reason, the system can show exactly <em>why</em> a specific branch was suggested and how
+                    confident it is in that choice.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('career-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const errorBox = document.getElementById('error-box');
+
+        const resultBranchEl = document.getElementById('result-branch');
+        const confidencePillEl = document.getElementById('confidence-pill');
+        const reasonListEl = document.getElementById('reason-list');
+        const altBranchEl = document.getElementById('alt-branch');
+        const reportStatusEl = document.getElementById('report-status');
+        const scoresCanvas = document.getElementById('scores-canvas');
+        const roadmapListEl = document.getElementById('roadmap-list');
+        const rolesListEl = document.getElementById('roles-list');
+        const projectsListEl = document.getElementById('projects-list');
+
+        let isSubmitting = false;
+
+        function setLoading(isLoading) {
+            isSubmitting = isLoading;
+            loadingIndicator.style.display = isLoading ? 'flex' : 'none';
+            submitBtn.disabled = isLoading;
+            resetBtn.disabled = isLoading;
+        }
+
+        function setError(message) {
+            if (!message) {
+                errorBox.style.display = 'none';
+                errorBox.textContent = '';
+            } else {
+                errorBox.style.display = 'block';
+                errorBox.textContent = message;
+            }
+        }
+
+        const PALETTE = [
+            '#38bdf8', // blue
+            '#22c55e', // green
+            '#f472b6', // pink
+            '#f59e0b', // amber
+            '#60a5fa', // light blue
+            '#a78bfa', // purple
+            '#34d399', // emerald
+            '#fb7185'  // rose
+        ];
+
+        function truncateText(str, maxLen) {
+            const s = String(str ?? '');
+            if (s.length <= maxLen) return s;
+            return s.slice(0, Math.max(0, maxLen - 1)) + '…';
+        }
+
+        function renderBullets(ulEl, items, emptyText) {
+            if (!ulEl) return;
+            ulEl.innerHTML = '';
+            if (Array.isArray(items) && items.length > 0) {
+                items.forEach(t => {
+                    const li = document.createElement('li');
+                    li.textContent = t;
+                    ulEl.appendChild(li);
+                });
+                return;
+            }
+            const li = document.createElement('li');
+            li.textContent = emptyText || 'No items found.';
+            ulEl.appendChild(li);
+        }
+
+        function drawScoresChart(scores, branchLabels) {
+            if (!scoresCanvas) return;
+
+            const ctx = scoresCanvas.getContext('2d');
+            const w = scoresCanvas.width;
+            const h = scoresCanvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Chart background
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.10)';
+            ctx.fillRect(0, 0, w, h);
+
+            const entries = Object.entries(scores || {})
+                .map(([key, val]) => ({ key, value: Number(val ?? 0) || 0 }))
+                .sort((a, b) => b.value - a.value);
+
+            const topN = 6;
+            const topEntries = entries.slice(0, topN);
+            if (topEntries.length === 0) return;
+
+            const maxVal = Math.max(...topEntries.map(e => e.value), 1);
+
+            const padding = 30;
+            const chartW = w - padding * 2;
+            const chartH = h - padding * 2;
+
+            // Baseline
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding, h - padding);
+            ctx.lineTo(w - padding, h - padding);
+            ctx.stroke();
+
+            const gap = 18;
+            const barW = (chartW - gap * (topEntries.length - 1)) / topEntries.length;
+
+            ctx.font = '600 14px system-ui, -apple-system, "Segoe UI", sans-serif';
+            ctx.fillStyle = 'rgba(229, 231, 235, 0.95)';
+
+            topEntries.forEach((entry, i) => {
+                const x = padding + i * (barW + gap);
+                const barH = (entry.value / maxVal) * chartH;
+                const y = h - padding - barH;
+
+                // Bar
+                ctx.fillStyle = PALETTE[i % PALETTE.length];
+                ctx.fillRect(x, y, barW, barH);
+
+                // Value
+                ctx.fillStyle = 'rgba(229, 231, 235, 0.95)';
+                const valueY = Math.max(18, y - 8);
+                ctx.fillText(String(entry.value), x + 6, valueY);
+
+                // Label
+                const labelText = (branchLabels && branchLabels[entry.key]) ? branchLabels[entry.key] : entry.key;
+                ctx.fillText(truncateText(labelText, 10), x + 6, h - padding + 20);
+            });
+        }
+
+        function updateReport(result) {
+            const branchLabels = result.branch_labels || {};
+            const keyToLabel = (key) => branchLabels[key] || key || '—';
+
+            resultBranchEl.textContent = keyToLabel(result.result_branch);
+            confidencePillEl.textContent = (result.confidence ?? 0) + '%';
+
+            // Visual score breakdown
+            drawScoresChart(result.raw_scores || {}, branchLabels);
+
+            // Update reasons
+            reasonListEl.innerHTML = '';
+            if (Array.isArray(result.explanations) && result.explanations.length > 0) {
+                result.explanations.forEach(reason => {
+                    const li = document.createElement('li');
+                    li.textContent = reason;
+                    reasonListEl.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.textContent = 'The system could not generate detailed reasons for this profile.';
+                reasonListEl.appendChild(li);
+            }
+
+            // Career plan (roles / roadmap / projects)
+            const plan = result.career_plan || {};
+            renderBullets(roadmapListEl, plan.roadmap, 'No roadmap found for this profile.');
+            renderBullets(rolesListEl, plan.roles, 'No role suggestions found for this profile.');
+            renderBullets(projectsListEl, plan.projects, 'No project ideas found for this profile.');
+
+            // Alternative branch
+            if (result.alternative_branch) {
+                altBranchEl.innerHTML = `Based on your profile, a close alternative choice is <span>${keyToLabel(result.alternative_branch)}</span>.`;
+            } else {
+                altBranchEl.textContent = 'No clear alternative branch was found. Your profile strongly matches the primary recommendation.';
+            }
+
+            reportStatusEl.textContent = 'Analysis complete';
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (isSubmitting) return;
+
+            const interest = document.getElementById('interest').value;
+            const math_level = document.getElementById('math_level').value;
+            const communication = document.getElementById('communication').value;
+            const problem_solving = document.getElementById('problem_solving').value;
+            const career_goal = document.getElementById('career_goal').value;
+
+            if (!interest || !math_level || !communication || !problem_solving || !career_goal) {
+                setError('Please fill in all fields before running the AI analysis.');
+                return;
+            }
+
+            setError('');
+            reportStatusEl.textContent = 'Analyzing...';
+            setLoading(true);
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        interest,
+                        math_level,
+                        communication,
+                        problem_solving,
+                        career_goal
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || data.status !== 'ok') {
+                    const msg = data && data.message ? data.message : 'The AI engine could not process your request.';
+                    setError(msg);
+                    reportStatusEl.textContent = 'Error';
+                    return;
+                }
+
+                updateReport(data);
+            } catch (err) {
+                console.error(err);
+                setError('Network error while contacting the AI engine. Please check if the Flask server is running on port 8888.');
+                reportStatusEl.textContent = 'Error';
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            if (isSubmitting) return;
+
+            form.reset();
+            setError('');
+            setLoading(false);
+
+            resultBranchEl.textContent = '—';
+            confidencePillEl.textContent = '0%';
+            reasonListEl.innerHTML = '<li>Fill the form on the left and run the analysis.</li>';
+            altBranchEl.textContent = 'Once analyzed, the system will also show a second-best branch that matches your profile.';
+            reportStatusEl.textContent = 'Awaiting input';
+
+            renderBullets(roadmapListEl, [], 'Run analysis to see your roadmap.');
+            renderBullets(rolesListEl, [], 'Run analysis to see roles.');
+            renderBullets(projectsListEl, [], 'Run analysis to see projects.');
+            drawScoresChart({}, {});
+        });
+    </script>
+</body>
+
+</html>
+
